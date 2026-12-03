@@ -590,11 +590,64 @@ func banCMD(line string, u *User) {
 			banReason = strings.TrimSpace(strings.TrimSuffix(strings.TrimPrefix(line, split[0]), split[len(split)-1]))
 		}
 		if err == nil { // there was a duration
-			victim.banTemporarily(victim.Name+" has been banned by "+banner+" for "+dur.String()+" "+banReason, dur)
+			victim.banTemporarily(victim.Name+" has been banned by "+banner+" for "+dur.String()+" with Reason: "+banReason, dur)
 			return
 		}
 	}
-	victim.banForever(victim.Name + " has been banned by " + banner + " " + banReason)
+	victim.banForever(victim.Name + " has been banned by " + banner + " with Reason: " + banReason)
+}
+
+func banIdCMD(line string, u *User) {
+	split := strings.Split(line, " ")
+	if len(split) == 0 {
+		u.room.broadcast(NewDevbotMessage("Which user do you want to ban?"))
+		return
+	}
+	banReason := "" // Initial ban reason is an empty string
+
+	id := split[0]
+	id = strings.ToLower(id)
+	s := ""
+	for i := 0; i < len(id); i++ {
+		if ('0' <= id[i] && id[i] <= '9') || ('a' <= id[i] && id[i] <= 'f') { // ascii printables only: '!' to '~'
+			s += string(id[i])
+		}
+	}
+	id = s
+
+	if !auth(u) {
+		u.room.broadcast(NewDevbotMessage("Not authorized"))
+		return
+	} else if len(id) != 64 {
+		u.room.broadcast(NewDevbotMessage("Not a valid user ID"))
+		return
+	}
+
+	for _, room := range Rooms {
+		for _, user := range room.users {
+			if user.id == id {
+				u.room.broadcast(NewDevbotMessage(fmt.Sprintf("User with ID [%s] is online in room %s as %s", id, room.name, user.Name)))
+				return
+			}
+		}
+	}
+
+	user := User{id: id, room: u.room}
+
+	if len(split) > 1 {
+		dur, err := time.ParseDuration(split[len(split)-1])
+		if err != nil {
+			split[len(split)-1] = "" // there's no duration so don't trim anything from the reason
+		}
+		if len(split) > 2 {
+			banReason = strings.TrimSpace(strings.TrimSuffix(strings.TrimPrefix(line, split[0]), split[len(split)-1]))
+		}
+		if err == nil { // there was a duration
+			user.banTemporarily("A user with id ["+id+"] has been banned by "+u.Name+" for "+dur.String()+" with Reason: "+banReason, dur)
+			return
+		}
+	}
+	user.banForever("A user with id [" + id + "] has been banned by " + u.Name + " with Reason: " + banReason)
 }
 
 func kickCMD(line string, u *User) {
