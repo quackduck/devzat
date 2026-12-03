@@ -428,7 +428,11 @@ func newUser(s ssh.Session) *User {
 			unbanIDorIP(banInfo.ID)
 		} else {
 			Log.Println("Rejected " + u.Name + " [" + host + "] (banned)")
-			u.writeln(NewDevbotMessage("**You are banned**. If you feel this was a mistake, please reach out to the server admin. Include the following information: [ID " + u.id + "]"))
+			banIdentifier := "[ID " + banInfo.ID + "]"
+			if u.id != banInfo.ID {
+				banIdentifier = "[IP " + banInfo.Addr + "]"
+			}
+			u.writeln(NewDevbotMessage("**You are banned**. If you feel this was a mistake, please reach out to the server admin. Include the following information: " + banIdentifier))
 			if banInfo.UseTime {
 				when := time.Until(banInfo.UnbanTime)
 				u.writeln(NewDevbotMessage("You will be unbaned in " + printPrettyDuration(when) + "."))
