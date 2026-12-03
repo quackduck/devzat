@@ -59,6 +59,7 @@ var (
 		{"eg-code", exampleCodeCMD, "[big]", "Example syntax-highlighted code"},
 		{"lsbans", listBansCMD, "", "List banned IDs"},
 		{"ban", banCMD, "`user` [`reason`] [`dur`]", "Ban <user> and optionally, with a reason or duration (admin)"},
+		{"ban-id", banIdCMD, "`id` [`reason`] [`dur`]", "Ban user with <id> and optionally, with a reason or duration (admin)"},
 		{"unban", unbanCMD, "IP|ID [dur]", "Unban a person (admin)"},
 		{"mute", muteCMD, "`user`", "Mute <user> (admin)"},
 		{"unmute", unmuteCMD, "`user`", "Unmute <user> (admin)"},
