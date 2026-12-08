@@ -428,7 +428,11 @@ func newUser(s ssh.Session) *User {
 			unbanIDorIP(banInfo.ID)
 		} else {
 			Log.Println("Rejected " + u.Name + " [" + host + "] (banned)")
-			u.writeln(NewDevbotMessage("**You are banned**. If you feel this was a mistake, please reach out to the server admin. Include the following information: [ID " + u.id + "]"))
+			banIdentifier := "[ID " + banInfo.ID + "]"
+			if u.id != banInfo.ID {
+				banIdentifier = "[IP " + banInfo.Addr + "]"
+			}
+			u.writeln(NewDevbotMessage("**You are banned**. If you feel this was a mistake, please reach out to the server admin. Include the following information: " + banIdentifier))
 			if banInfo.UseTime {
 				when := time.Until(banInfo.UnbanTime)
 				u.writeln(NewDevbotMessage("You will be unbaned in " + printPrettyDuration(when) + "."))
@@ -623,7 +627,7 @@ func (u *User) ban(banMsg string, useTime bool, unbanTime time.Time) {
 	Bans = append(Bans, Ban{u.addr, u.id, stripansi.Strip(u.Name), useTime, unbanTime})
 	saveBans()
 	uid := u.id
-	u.close(banMsg)
+	u.room.broadcast(NewNoSenderMessage(Red.Paint(" <-- ") + banMsg))
 	for i := range Rooms { // close all users that have this id (including this user)
 		for j := 0; j < len(Rooms[i].users); j++ {
 			if Rooms[i].users[j].id == uid {
