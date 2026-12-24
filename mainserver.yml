@@ -3,7 +3,6 @@
 
 port: 22
 alt_port: 443
-profile_port: 5555
 scrollback: 16 # the number of messages from #main to keep in memory to give context when a user joins
 data_dir: devzat-data
 key_file: devzat-sshkey

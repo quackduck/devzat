@@ -123,12 +123,6 @@ type backlogMessage struct {
 
 // TODO: have a web dashboard that shows logs
 func main() {
-	go func() {
-		err := http.ListenAndServe(fmt.Sprintf(":%d", Config.ProfilePort), nil)
-		if err != nil {
-			Log.Println(err)
-		}
-	}()
 	readBans()
 	c := make(chan os.Signal, 2)
 	signal.Notify(c, os.Interrupt, syscall.SIGTERM, syscall.SIGHUP)
@@ -177,9 +171,9 @@ func main() {
 	})
 
 	if Config.Private {
-		Log.Printf("Starting a private Devzat server on port %d and profiling on port %d\n Edit your config to change who's allowed entry.", Config.Port, Config.ProfilePort)
+		Log.Printf("Starting a private Devzat server on port %d\n Edit your config to change who's allowed entry.", Config.Port)
 	} else {
-		Log.Printf("Starting a Devzat server on port %d and profiling on port %d\n", Config.Port, Config.ProfilePort)
+		Log.Printf("Starting a Devzat server on port %d\n", Config.Port)
 	}
 	go getMsgsFromSlack()
 	checkKey(Config.KeyFile)

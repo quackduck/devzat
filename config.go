@@ -12,7 +12,6 @@ import (
 type ConfigType struct {
 	Port        int               `yaml:"port"`
 	AltPort     int               `yaml:"alt_port"`
-	ProfilePort int               `yaml:"profile_port"`
 	Scrollback  int               `yaml:"scrollback"`
 	DataDir     string            `yaml:"data_dir"`
 	KeyFile     string            `yaml:"key_file"`
@@ -62,7 +61,6 @@ var (
 	Config = ConfigType{ // first stores default config
 		Port:        2221,
 		AltPort:     8080,
-		ProfilePort: 5555,
 		Scrollback:  16,
 		DataDir:     "devzat-data",
 		KeyFile:     "devzat-sshkey",

@@ -35,8 +35,6 @@ An example config file:
 port: 2221
 # an alternate port to avoid firewalls
 alt_port: 443
-# what port to host profiling on (unimportant)
-profile_port: 5555
 # where to store data such as bans and logs
 data_dir: devzat-data
 # where the SSH private key is stored
